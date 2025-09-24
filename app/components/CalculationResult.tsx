@@ -17,9 +17,7 @@ export default function CalculationResult(props: CalculationInputs) {
     return <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-2">
             <div className="font-semibold">Expected Total Savings at Retirement</div>
-            <div>
-                {result ? <div className="text-2xl font-extrabold">{formatter.format(result)}</div> : <small className="text-muted">Enter all the inputs to view your expected retirement savings</small>}
-            </div>
+            <div className="text-2xl font-extrabold">{formatter.format(result)}</div>
         </div>
         {<GrowthChart
             currentAge={currentAge}
