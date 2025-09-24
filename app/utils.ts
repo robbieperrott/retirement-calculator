@@ -12,3 +12,8 @@ export function calculateTotalSavings(
     */
   return p * (1 + r) ** t + (c * ((1 + r) ** t - 1)) / r;
 }
+
+export function generateIntegerArray(start: number, end: number): number[] {
+  const length = end - start + 1;
+  return Array.from({ length }, (_, index) => start + index);
+}

@@ -13,11 +13,11 @@ export type InputFormState = {
 }
 
 export const initialFormState: InputFormState = {
-    currentAge: '',
-    retirementAge: '',
-    currentSavings: '',
-    monthlyContribution: '',
-    expectedAnnualReturn: '',
+    currentAge: '0',
+    retirementAge: '30',
+    currentSavings: '20000',
+    monthlyContribution: '1000',
+    expectedAnnualReturn: '8',
 }
 
 interface InputsProps {
