@@ -27,7 +27,12 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+         <header className="flex w-full items-center justify-center p-4 gap-4 h-16 border-b text-xl font-bold">
+            Retirement Calculator
+         </header>
+        <div className="max-w-2xl mx-auto p-12">
+          {children}
+        </div>
       </body>
     </html>
   );
