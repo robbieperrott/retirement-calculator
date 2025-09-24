@@ -7,6 +7,11 @@ interface CalculationResultProps {
     calculationInputs: CalculationInputs;
 }
 
+const formatter = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'ZAR',
+});
+
 export default function CalculationResult(props: CalculationResultProps) {
     const {currentAge, retirementAge, currentSavings, monthlyContribution, expectedAnnualReturnPercent} = props.calculationInputs;
 
@@ -31,6 +36,6 @@ export default function CalculationResult(props: CalculationResultProps) {
 
     return <div>
         <div className="text-lg font-bold">Result:</div>
-        <p>{result?.toFixed(2)}</p>
+        {result ? formatter.format(result) : <small className="text-muted">Enter all the inputs to view your expected retirement savings</small>}
     </div>
 }
