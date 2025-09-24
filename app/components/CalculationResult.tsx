@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CalculationInputs } from "./RetirementCalculator"
+import { calculateTotalSavings } from "../utils";
 
 interface CalculationResultProps {
     calculationInputs: CalculationInputs;
@@ -27,15 +28,14 @@ export default function CalculationResult(props: CalculationResultProps) {
         ) {
             setResult(null);
         } else {
-            const yearlyContribution = 12*monthlyContribution;
-            const yearsUntilRetirement = retirementAge - currentAge;
-            const totalSavings = currentSavings*(1+expectedAnnualReturnPercent) + ((yearlyContribution)*((1+expectedAnnualReturnPercent)**(yearsUntilRetirement) - 1))/expectedAnnualReturnPercent;
-            setResult(totalSavings)
+            setResult(calculateTotalSavings(currentSavings, expectedAnnualReturnPercent, retirementAge - currentAge, 12*monthlyContribution))
         }
     }, [currentAge, retirementAge, currentSavings, monthlyContribution, expectedAnnualReturnPercent]);
 
-    return <div>
-        <div className="text-lg font-bold">Result:</div>
-        {result ? formatter.format(result) : <small className="text-muted">Enter all the inputs to view your expected retirement savings</small>}
+    return <div className="flex flex-col gap-8">
+        <div>
+            <div className="text-lg font-bold">Result:</div>
+            <div>{result ? formatter.format(result) : <small className="text-muted">Enter all the inputs to view your expected retirement savings</small>}</div>
+        </div>
     </div>
 }
