@@ -30,7 +30,7 @@ export default function RootLayout({
          <header className="flex w-full items-center justify-center p-4 gap-4 h-16 border-b text-xl font-bold">
             Retirement Calculator
          </header>
-        <div className="max-w-2xl mx-auto p-12">
+        <div className="mx-auto py-12 px-32">
           {children}
         </div>
       </body>

@@ -10,7 +10,6 @@ export type InputFormState = {
     currentSavings: string;     
     monthlyContribution: string;
     expectedAnnualReturn: string;
-
 }
 
 export const initialFormState: InputFormState = {
@@ -29,7 +28,7 @@ interface InputsProps {
 export default function InputForm(props: InputsProps) {
     const {formState, onChange} = props;
 
-    return <div className="flex flex-col gap-4">
+    return <div className="flex flex-col gap-8 w-full">
         <LabelledFloatInput
             id="currentAge"
             placeholder="Enter your current age..."
