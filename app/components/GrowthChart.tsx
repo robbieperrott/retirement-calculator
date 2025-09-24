@@ -16,18 +16,9 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart"
 import { calculateTotalSavings, generateIntegerArray } from "../utils"
+import { CalculationInputs } from "../types"
 
-export const description = "A line chart"
-
-interface GrowthChartProps {
-    currentAge: number;
-    retirementAge: number;     
-    currentSavings: number;     
-    monthlyContribution: number;
-    expectedAnnualReturnPercent: number;
-}
-
-export default function GrowthChart(props: GrowthChartProps) {
+export default function GrowthChart(props: CalculationInputs) {
     const {currentAge, retirementAge, currentSavings, monthlyContribution, expectedAnnualReturnPercent} = props;
 
     const chartData = generateIntegerArray(currentAge, retirementAge).map(age => {

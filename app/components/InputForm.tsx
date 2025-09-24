@@ -13,11 +13,11 @@ export type InputFormState = {
 }
 
 export const initialFormState: InputFormState = {
-    currentAge: '0',
-    retirementAge: '30',
-    currentSavings: '20000',
-    monthlyContribution: '1000',
-    expectedAnnualReturn: '8',
+    currentAge: '',
+    retirementAge: '',
+    currentSavings: '',
+    monthlyContribution: '',
+    expectedAnnualReturn: '',
 }
 
 interface InputsProps {
@@ -29,7 +29,7 @@ export default function InputForm(props: InputsProps) {
     const {formState, onChange} = props;
 
     return <div className="flex flex-col gap-8 w-full">
-        <LabelledFloatInput
+        <LabelledNumberInput
             id="currentAge"
             placeholder="Enter your current age..."
             label="Current age"
@@ -37,7 +37,7 @@ export default function InputForm(props: InputsProps) {
             onChange={(value) => onChange({...formState, currentAge: value})}
             unit="Years"
         />
-        <LabelledFloatInput
+        <LabelledNumberInput
             id="retirementAge"
             placeholder="Enter your expected retirement age..."
             label="Retirement age"
@@ -72,7 +72,7 @@ export default function InputForm(props: InputsProps) {
     </div>
 }
 
-interface LabelledFloatInputProps {
+interface LabelledInputProps {
     id: string;
     label: string;
     placeholder: string;
@@ -81,7 +81,7 @@ interface LabelledFloatInputProps {
     unit: string;
 }
 
-function LabelledFloatInput(props: LabelledFloatInputProps) {
+function LabelledFloatInput(props: LabelledInputProps) {
     const {id, label, placeholder, value, onChange, unit} = props;
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -94,5 +94,29 @@ function LabelledFloatInput(props: LabelledFloatInputProps) {
     return <div className="flex flex-col gap-3">
         <Label htmlFor={id}>{label}<small className="text-muted">({unit})</small></Label>
         <Input type="text" placeholder={placeholder} value={value} onChange={handleChange}/>
+    </div>
+}
+
+function LabelledNumberInput(props: LabelledInputProps) {
+    const {id, label, placeholder, value, onChange, unit} = props;
+
+    const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+        const value = event.target.value;
+        if (value === '') {
+            onChange('');
+        } else {
+            const integerRegex = /^[0-9]+$/;
+            if (integerRegex.test(value)) {
+            const numValue = parseInt(value, 10);
+            if (!isNaN(numValue)) {
+                onChange(numValue.toString());
+            }
+            }
+        }
+    }
+
+    return <div className="flex flex-col gap-3">
+        <Label htmlFor={id}>{label}<small className="text-muted">({unit})</small></Label>
+        <Input type="number" placeholder={placeholder} value={value} onChange={handleChange}/>
     </div>
 }
