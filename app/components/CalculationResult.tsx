@@ -14,7 +14,7 @@ export default function CalculationResult(props: CalculationInputs) {
 
     const result = calculateTotalSavings(currentSavings, expectedAnnualReturnPercent, currentAge, retirementAge, monthlyContribution)
 
-    return <div className="flex flex-col gap-8">
+    return <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
             <div className="font-semibold">Expected Total Savings at Retirement</div>
             <div className="text-2xl font-extrabold">{result !== null ? formatter.format(result) : "-"}</div>
