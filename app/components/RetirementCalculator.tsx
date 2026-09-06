@@ -29,7 +29,7 @@ export default function RetirementCalculator() {
   }, [formState]);
 
   return <div className="grid md:grid-cols-3 grid-cols-1 gap-12">
-    <Card className="md:col-span-1 h-fit">
+    <Card className="md:col-span-1">
       <CardContent>
         <InputForm formState={formState} onChange={setFormState}/>
       </CardContent>    
