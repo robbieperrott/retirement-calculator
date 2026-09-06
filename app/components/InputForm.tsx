@@ -2,20 +2,28 @@
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ChangeEvent, useEffect, useState } from "react";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { parseIntOrNull } from "../utils";
 
 const FORM_STATE_DEBOUNCE_MS = 500;
 
-function useDebouncedValue<T>(value: T, delayMs: number): T {
+function useDebouncedValue<T>(value: T, delayMs: number): [T, () => void] {
     const [debouncedValue, setDebouncedValue] = useState(value);
+    const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     useEffect(() => {
-        const timeoutId = setTimeout(() => setDebouncedValue(value), delayMs);
-        return () => clearTimeout(timeoutId);
+        timeoutRef.current = setTimeout(() => setDebouncedValue(value), delayMs);
+        return () => clearTimeout(timeoutRef.current!);
     }, [value, delayMs]);
 
-    return debouncedValue;
+    const flush = () => {
+        if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+        }
+        setDebouncedValue(value);
+    }
+
+    return [debouncedValue, flush];
 }
 
 const FIELD_NAMES: Record<keyof InputFormState, string> = {
@@ -82,15 +90,16 @@ export default function InputForm(props: InputsProps) {
     const [localFormState, setLocalFormState] = useState<InputFormState>(props.formState);
     const [touched, setTouched] = useState<Partial<Record<keyof InputFormState, boolean>>>({});
 
+    const [debouncedFormState, flushDebouncedFormState] = useDebouncedValue(localFormState, FORM_STATE_DEBOUNCE_MS);
+
     const handleBlur = (field: keyof InputFormState) => {
+        flushDebouncedFormState();
         setTouched({...touched, [field]: true});
     }
 
     const handleFieldChange = (field: keyof InputFormState, value: string) => {
         setLocalFormState({...localFormState, [field]: {...localFormState[field], value}});
     }
-
-    const debouncedFormState = useDebouncedValue(localFormState, FORM_STATE_DEBOUNCE_MS);
 
     useEffect(() => {
         onChange(validateFormState(debouncedFormState));
