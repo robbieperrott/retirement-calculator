@@ -26,24 +26,50 @@ const FIELD_NAMES: Record<keyof InputFormState, string> = {
     expectedAnnualReturn: "expected annual investment return",
 }
 
-function getRequiredError(field: keyof InputFormState, value: string): string | undefined {
-    return value === "" ? `Please enter your ${FIELD_NAMES[field]} above.` : undefined;
+type InputFormField = {
+    value: string;
+    isValid: boolean;
 }
 
 export type InputFormState = {
-    currentAge: string;
-    retirementAge: string     
-    currentSavings: string;     
-    monthlyContribution: string;
-    expectedAnnualReturn: string;
+    currentAge: InputFormField;
+    retirementAge: InputFormField;
+    currentSavings: InputFormField;
+    monthlyContribution: InputFormField;
+    expectedAnnualReturn: InputFormField;
 }
 
 export const initialFormState: InputFormState = {
-    currentAge: '',
-    retirementAge: '',
-    currentSavings: '',
-    monthlyContribution: '',
-    expectedAnnualReturn: '',
+    currentAge: { value: '', isValid: true },
+    retirementAge: { value: '', isValid: true },
+    currentSavings: { value: '', isValid: true },
+    monthlyContribution: { value: '', isValid: true },
+    expectedAnnualReturn: { value: '', isValid: true },
+}
+
+function getFieldError(field: keyof InputFormState, formState: InputFormState): string | undefined {
+    if (formState[field].value === "") {
+        return `Please enter your ${FIELD_NAMES[field]} above.`;
+    }
+    if (field === "retirementAge") {
+        const currentAge = parseIntOrNull(formState.currentAge.value);
+        const retirementAge = parseIntOrNull(formState.retirementAge.value);
+        if (currentAge !== null && retirementAge !== null && retirementAge <= currentAge) {
+            return "Retirement age must be greater than current age.";
+        }
+    }
+    return undefined;
+}
+
+function validateFormState(formState: InputFormState): InputFormState {
+    const fields = Object.keys(formState) as (keyof InputFormState)[];
+    return fields.reduce((validated, field) => ({
+        ...validated,
+        [field]: {
+            value: formState[field].value,
+            isValid: getFieldError(field, formState) === undefined,
+        },
+    }), {} as InputFormState);
 }
 
 interface InputsProps {
@@ -60,73 +86,71 @@ export default function InputForm(props: InputsProps) {
         setTouched({...touched, [field]: true});
     }
 
+    const handleFieldChange = (field: keyof InputFormState, value: string) => {
+        setLocalFormState({...localFormState, [field]: {...localFormState[field], value}});
+    }
+
     const debouncedFormState = useDebouncedValue(localFormState, FORM_STATE_DEBOUNCE_MS);
 
     useEffect(() => {
-        onChange(debouncedFormState);
+        onChange(validateFormState(debouncedFormState));
     }, [debouncedFormState, onChange]);
 
-    const currentAge = parseIntOrNull(debouncedFormState.currentAge);
-    const retirementAge = parseIntOrNull(debouncedFormState.retirementAge);
-    const retirementAgeError = getRequiredError("retirementAge", debouncedFormState.retirementAge)
-        ?? (currentAge !== null && retirementAge !== null && retirementAge <= currentAge
-            ? "Retirement age must be greater than current age."
-            : undefined);
-
-    const currentAgeError = getRequiredError("currentAge", debouncedFormState.currentAge);
-    const currentSavingsError = getRequiredError("currentSavings", debouncedFormState.currentSavings);
-    const monthlyContributionError = getRequiredError("monthlyContribution", debouncedFormState.monthlyContribution);
-    const expectedAnnualReturnError = getRequiredError("expectedAnnualReturn", debouncedFormState.expectedAnnualReturn);
+    const currentAgeError = touched.currentAge ? getFieldError("currentAge", debouncedFormState) : undefined;
+    const retirementAgeError = touched.retirementAge ? getFieldError("retirementAge", debouncedFormState) : undefined;
+    const currentSavingsError = touched.currentSavings ? getFieldError("currentSavings", debouncedFormState) : undefined;
+    const monthlyContributionError = touched.monthlyContribution ? getFieldError("monthlyContribution", debouncedFormState) : undefined;
+    const expectedAnnualReturnError = touched.expectedAnnualReturn ? getFieldError("expectedAnnualReturn", debouncedFormState) : undefined;
 
     return <div className="flex flex-col gap-8 w-full">
         <LabelledNumberInput
             id="currentAge"
             placeholder="Enter your current age..."
             label="Current age"
-            value={localFormState.currentAge}
-            onChange={(value) => setLocalFormState({...localFormState, currentAge: value})}
+            value={localFormState.currentAge.value}
+            onChange={(value) => handleFieldChange("currentAge", value)}
             onBlur={() => handleBlur("currentAge")}
-            error={touched.currentAge ? currentAgeError : undefined}
+            error={currentAgeError}
             unit="Years"
         />
         <LabelledNumberInput
             id="retirementAge"
             placeholder="Enter your expected retirement age..."
             label="Retirement age"
-            value={localFormState.retirementAge}
-            onChange={(value) => setLocalFormState({...localFormState, retirementAge: value})}
+            value={localFormState.retirementAge.value}
+            onChange={(value) => handleFieldChange("retirementAge", value)}
             onBlur={() => handleBlur("retirementAge")}
-            error={touched.retirementAge ? retirementAgeError : undefined}
+            error={retirementAgeError}
             unit="Years"
         />
         <LabelledFloatInput
             id="currentSaving"
             placeholder="Enter your current savings..."
             label="Current savings"
-            value={localFormState.currentSavings}
-            onChange={(value) => setLocalFormState({...localFormState, currentSavings: value})}
+            value={localFormState.currentSavings.value}
+            onChange={(value) => handleFieldChange("currentSavings", value)}
             onBlur={() => handleBlur("currentSavings")}
-            error={touched.currentSavings ? currentSavingsError : undefined}
+            error={currentSavingsError}
             unit="ZAR"
         />
         <LabelledFloatInput
             id="monthlyContribution"
             placeholder="Enter your monthly contribution..."
             label="Monthly contribution"
-            value={localFormState.monthlyContribution}
-            onChange={(value) => setLocalFormState({...localFormState, monthlyContribution: value})}
+            value={localFormState.monthlyContribution.value}
+            onChange={(value) => handleFieldChange("monthlyContribution", value)}
             onBlur={() => handleBlur("monthlyContribution")}
-            error={touched.monthlyContribution ? monthlyContributionError : undefined}
+            error={monthlyContributionError}
             unit="ZAR"
         />
         <LabelledFloatInput
             id="currentAge"
             placeholder="Enter your expected annual investment return..."
             label="Expected annual investment return"
-            value={localFormState.expectedAnnualReturn}
-            onChange={(value) => setLocalFormState({...localFormState, expectedAnnualReturn: value})}
+            value={localFormState.expectedAnnualReturn.value}
+            onChange={(value) => handleFieldChange("expectedAnnualReturn", value)}
             onBlur={() => handleBlur("expectedAnnualReturn")}
-            error={touched.expectedAnnualReturn ? expectedAnnualReturnError : undefined}
+            error={expectedAnnualReturnError}
             unit="%"
         />
     </div>
