@@ -1,8 +1,9 @@
 "use client"
+import { Card, CardContent } from "@/components/ui/card";
 import { useEffect, useState } from "react";
-import InputForm, { initialFormState, InputFormState } from "./InputForm";
-import CalculationResult from "./CalculationResult";
 import { CalculationInputs } from "../types";
+import CalculationResult from "./CalculationResult";
+import InputForm, { initialFormState, InputFormState } from "./InputForm";
 
 export default function RetirementCalculator() {
   const [formState, setFormState] = useState<InputFormState>(
@@ -62,11 +63,14 @@ export default function RetirementCalculator() {
     });
   }, [formState])
 
-  return <div className="flex gap-12">
-    <div className="w-1/3">
+  return <div className="grid md:grid-cols-3 grid-cols-1 gap-12">
+    <Card className="md:col-span-1">
+      <CardContent>
         <InputForm formState={formState} onChange={setFormState}/>
-    </div>
-    <div className="w-2/3">
+      </CardContent>    
+    </Card>
+    <Card className="md:col-span-2">
+      <CardContent>
         {calculationInputs === null ? <Instructions instructions={instructions}/> : <CalculationResult
           currentAge={calculationInputs.currentAge}
           retirementAge={calculationInputs.retirementAge}
@@ -74,7 +78,8 @@ export default function RetirementCalculator() {
           monthlyContribution={calculationInputs.monthlyContribution}
           expectedAnnualReturnPercent={calculationInputs.expectedAnnualReturnPercent}
         />}
-    </div>
+      </CardContent>
+    </Card>
   </div>;
 }
 
@@ -85,7 +90,7 @@ interface InstructionsProps {
 function Instructions(props: InstructionsProps) {
   const {instructions} = props;
 
-  return <div className="text-muted">
+  return <div className="text-muted text-sm">
     <ul>
       {instructions.map((instruction, index) => <li key={index}>{instruction}</li>)}
     </ul>
