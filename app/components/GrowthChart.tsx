@@ -1,12 +1,11 @@
 "use client"
 
-import { CartesianGrid, Line, LineChart, XAxis } from "recharts"
+import { CartesianGrid, Line, LineChart, TooltipProps, XAxis } from "recharts"
 
 import {
     ChartConfig,
     ChartContainer,
     ChartTooltip,
-    ChartTooltipContent,
 } from "@/components/ui/chart"
 import { cn } from "@/lib/utils"
 import { CalculationInputs } from "../types"
@@ -14,6 +13,11 @@ import { calculateTotalSavings, generateIntegerArray } from "../utils"
 
 const PLACEHOLDER_START_AGE = 10;
 const PLACEHOLDER_END_AGE = 60;
+
+const formatter = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'ZAR',
+});
 
 export default function GrowthChart(props: CalculationInputs) {
     const { currentAge, retirementAge, currentSavings, monthlyContribution, expectedAnnualReturnPercent } = props;
@@ -66,7 +70,7 @@ export default function GrowthChart(props: CalculationInputs) {
                     {isComplete && (
                         <ChartTooltip
                         cursor={false}
-                        content={<ChartTooltipContent hideLabel />}
+                        content={<GrowthChartTooltipContent />}
                         />
                     )}
                     <Line
@@ -87,4 +91,17 @@ export default function GrowthChart(props: CalculationInputs) {
             </div>
         </>
   )
+}
+
+function GrowthChartTooltipContent({ active, payload, label }: TooltipProps<number, string>) {
+    const savings = payload?.[0]?.value;
+    if (!active || typeof savings !== "number") {
+        return null;
+    }
+    return (
+        <div className="rounded-lg border bg-background px-3 py-2 text-sm shadow-sm">
+            <div className="text-muted-foreground">Age {label}</div>
+            <div className="font-medium">{formatter.format(savings)}</div>
+        </div>
+    );
 }
