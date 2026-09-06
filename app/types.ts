@@ -1,7 +1,7 @@
 export type CalculationInputs = {
-  currentAge: number;
-  retirementAge: number;
-  currentSavings: number;
-  monthlyContribution: number;
-  expectedAnnualReturnPercent: number;
+  currentAge: number | null;
+  retirementAge: number | null;
+  currentSavings: number | null;
+  monthlyContribution: number | null;
+  expectedAnnualReturnPercent: number | null;
 };

@@ -3,28 +3,32 @@
 import { CartesianGrid, Line, LineChart, XAxis } from "recharts"
 
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
-  ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
+    ChartConfig,
+    ChartContainer,
+    ChartTooltip,
+    ChartTooltipContent,
 } from "@/components/ui/chart"
-import { calculateTotalSavings, generateIntegerArray } from "../utils"
+import { cn } from "@/lib/utils"
 import { CalculationInputs } from "../types"
+import { calculateTotalSavings, generateIntegerArray } from "../utils"
+
+const PLACEHOLDER_START_AGE = 10;
+const PLACEHOLDER_END_AGE = 60;
 
 export default function GrowthChart(props: CalculationInputs) {
-    const {currentAge, retirementAge, currentSavings, monthlyContribution, expectedAnnualReturnPercent} = props;
+    const { currentAge, retirementAge, currentSavings, monthlyContribution, expectedAnnualReturnPercent } = props;
 
-    const chartData = generateIntegerArray(currentAge, retirementAge).map(age => {
-        const savings = calculateTotalSavings(currentSavings, expectedAnnualReturnPercent, age - currentAge, 12*monthlyContribution);
-        return {age, savings}
-    })
+    const isComplete = currentAge !== null && retirementAge !== null && currentSavings !== null && monthlyContribution !== null && expectedAnnualReturnPercent !== null;
+
+    const chartData = isComplete
+        ? generateIntegerArray(currentAge, retirementAge).map(age => {
+            const savings = calculateTotalSavings(currentSavings, expectedAnnualReturnPercent, currentAge, age, monthlyContribution);
+            return {age, savings}
+        })
+        : generateIntegerArray(PLACEHOLDER_START_AGE, PLACEHOLDER_END_AGE).map(age => ({
+            age,
+            savings: null,
+        }));
 
     const chartConfig = {
         savings: {
@@ -34,42 +38,53 @@ export default function GrowthChart(props: CalculationInputs) {
     } satisfies ChartConfig
 
     return (
-        <Card>
-        <CardHeader>
-            <CardTitle>Expected Savings Over Time</CardTitle>
-            <CardDescription>Hover over the chart to view your expected savings at each year from now until you retire.</CardDescription>
-        </CardHeader>
-        <CardContent>
-            <ChartContainer config={chartConfig}>
-            <LineChart
-                accessibilityLayer
-                data={chartData}
-                margin={{
-                left: 12,
-                right: 12,
-                }}
-            >
-                <CartesianGrid vertical={false} />
-                <XAxis
-                dataKey="age"
-                tickLine={false}
-                axisLine={false}
-                tickMargin={8}
-                />
-                <ChartTooltip
-                cursor={false}
-                content={<ChartTooltipContent hideLabel />}
-                />
-                <Line
-                dataKey="savings"
-                type="natural"
-                stroke="var(--color-savings)"
-                strokeWidth={2}
-                dot={false}
-                />
-            </LineChart>
-            </ChartContainer>
-        </CardContent>
-        </Card>
+        <>
+            <div className="flex flex-col gap-2">
+                <div className="font-semibold">Expected Savings Over Time</div>
+                <div className="text-sm">Hover over the chart to view your expected savings at each year from now until you retire.</div>
+            </div>
+            <div className="relative">
+                <ChartContainer
+                    config={chartConfig}
+                    className={cn(!isComplete && "opacity-40 grayscale pointer-events-none")}
+                >
+                <LineChart
+                    accessibilityLayer
+                    data={chartData}
+                    margin={{
+                    left: 12,
+                    right: 12,
+                    }}
+                >
+                    <CartesianGrid vertical={false} />
+                    <XAxis
+                    dataKey="age"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    />
+                    {isComplete && (
+                        <ChartTooltip
+                        cursor={false}
+                        content={<ChartTooltipContent hideLabel />}
+                        />
+                    )}
+                    <Line
+                    dataKey="savings"
+                    type="natural"
+                    stroke="var(--color-savings)"
+                    strokeWidth={2}
+                    dot={false}
+                    isAnimationActive={isComplete}
+                    />
+                </LineChart>
+                </ChartContainer>
+                {!isComplete && (
+                    <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-muted-foreground">
+                        Fill out the form to see your expected savings over time.
+                    </div>
+                )}
+            </div>
+        </>
   )
 }

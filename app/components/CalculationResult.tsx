@@ -12,19 +12,19 @@ const formatter = new Intl.NumberFormat('en-US', {
 export default function CalculationResult(props: CalculationInputs) {
     const {currentAge, retirementAge, currentSavings, monthlyContribution, expectedAnnualReturnPercent} = props;
 
-    const result = calculateTotalSavings(currentSavings, expectedAnnualReturnPercent, retirementAge - currentAge, 12*monthlyContribution)
+    const result = calculateTotalSavings(currentSavings, expectedAnnualReturnPercent, currentAge, retirementAge, monthlyContribution)
 
     return <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-2">
             <div className="font-semibold">Expected Total Savings at Retirement</div>
-            <div className="text-2xl font-extrabold">{formatter.format(result)}</div>
+            <div className="text-2xl font-extrabold">{result !== null ? formatter.format(result) : "-"}</div>
         </div>
-        {<GrowthChart
+        <GrowthChart
             currentAge={currentAge}
             retirementAge={retirementAge}
             currentSavings={currentSavings}
             monthlyContribution={monthlyContribution}
             expectedAnnualReturnPercent={expectedAnnualReturnPercent}
-        />}
+        />
     </div>
 }
